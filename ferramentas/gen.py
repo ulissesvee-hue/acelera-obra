@@ -119,6 +119,14 @@ def realcar(corpo):
 
 def gerar(p):
     url = BASE + p["path"]
+    _slug = p["path"].strip("/").split("/")[-1] or "blog"
+    def utm(term):
+        # Rastreio de leads do blog (pedido do Eduardo, 10/12/2026). Padrão:
+        # utm_source=blog, utm_medium=organico, utm_campaign=artigo|pagina-pilar,
+        # utm_content=<slug do post>, utm_term=<posição do botão>.
+        camp = "pagina-pilar" if p.get("tipo") == "pilar" else "artigo"
+        return ("/?utm_source=blog&amp;utm_medium=organico&amp;utm_campaign=" + camp +
+                "&amp;utm_content=" + _slug + "&amp;utm_term=" + term + "#diagnostico")
     titulo = p["titulo"]
     seo = p.get("titulo_seo") or titulo
     desc = p["descricao"]
@@ -198,7 +206,7 @@ def gerar(p):
           <aside class="chamada" aria-label="Análise gratuita">
             <p class="chamada__titulo">{esc(p.get("chamada_titulo", "Quer ajuda para aplicar isso na sua loja?"))}</p>
             <p>{esc(p.get("chamada_texto", "Solicite uma análise gratuita. A gente olha a sua loja e mostra por onde começar."))}</p>
-            <a class="botao botao--peq" href="/#diagnostico">
+            <a class="botao botao--peq" href="{utm("cta-meio")}">
               Solicite sua análise gratuita
               {SETA}
             </a>
@@ -209,6 +217,7 @@ def gerar(p):
         corpo += chamada
     if not pilar:
         corpo = realcar(corpo)
+    corpo = _re.sub(r'href="(?:https://(?:www\.)?aceleraobra\.com\.br)?/?#diagnostico"', 'href="' + utm("cta-texto") + '"', corpo)
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -271,7 +280,7 @@ src="https://www.facebook.com/tr?id=1337747291607929&ev=PageView&noscript=1"
     </a>
     <div class="cabecalho__acoes">
       <a class="cabecalho__link" href="/blog/">Blog</a>
-      <a class="botao botao--peq" href="/#diagnostico">
+      <a class="botao botao--peq" href="{utm('cta-topo')}">
         <span class="cabecalho__cta-longo">Solicite sua análise gratuita</span>
         <span class="cabecalho__cta-curto">Análise gratuita</span>
         {SETA}
@@ -298,7 +307,7 @@ src="https://www.facebook.com/tr?id=1337747291607929&ev=PageView&noscript=1"
       <p class="olho">Análise gratuita</p>
       <h2 class="titulo">Cresça com quem realmente vive o <span class="marca-texto">varejo de construção</span></h2>
       <p class="fechamento__corpo">A análise é gratuita e leva menos de 1 minuto pra solicitar. A gente olha a sua loja e mostra onde está o dinheiro parado.</p>
-      <a class="botao" href="/#diagnostico">
+      <a class="botao" href="{utm('cta-final')}">
         Solicite sua análise gratuita
         <svg class="botao__seta" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
@@ -318,7 +327,9 @@ src="https://www.facebook.com/tr?id=1337747291607929&ev=PageView&noscript=1"
         <a class="rodape__link" href="/blog/">Blog</a>
         <a class="rodape__link" href="/assessoria-de-marketing-para-loja-de-material-de-construcao/">Assessoria para material de construção</a>
         <a class="rodape__link" href="/marketing-para-loja-de-tintas/">Marketing para loja de tintas</a>
-        <a class="rodape__link" href="/#diagnostico">Análise gratuita</a>
+        <a class="rodape__link" href="/aumentar-faturamento-loja-de-material-de-construcao/">Aumentar o faturamento da loja de material de construção</a>
+        <a class="rodape__link" href="/aumentar-faturamento-loja-de-tintas/">Aumentar o faturamento da loja de tintas</a>
+        <a class="rodape__link" href="{utm('cta-rodape')}">Análise gratuita</a>
       </nav>
     </div>
     <div class="rodape__base">
